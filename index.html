@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kinetic | A sports map</title>
+    <meta name="description" content="Kinetic: a MapLibre GL sports map style with pitches, running tracks, pools, cycleways and a year of rides, runs and hikes in Salzburg and Olomouc. Designed by Marcelo Rigoto.">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/demo.css?v=2026-11-26">
+</head>
+<body>
+    <div id="map"></div>
+
+    <aside class="panel" id="panel">
+        <header class="panel-head">
+            <div>
+                <h1>Kinetic</h1>
+                <p>A sports map, and a year of mine in motion</p>
+            </div>
+            <button class="icon-btn" id="panel-toggle" aria-label="Collapse panel" aria-expanded="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>
+            </button>
+        </header>
+
+        <div class="panel-body">
+            <section>
+                <h2>Chapter</h2>
+                <div class="regions" id="regions"></div>
+                <div class="segmented" role="group" aria-label="View mode">
+                    <button type="button" data-mode="2d" class="on">2D</button>
+                    <button type="button" data-mode="3d">3D terrain</button>
+                </div>
+            </section>
+
+            <section>
+                <h2>Activities</h2>
+                <p class="headline" id="headline"></p>
+                <ul class="sports" id="sports"></ul>
+                <p class="hint">Zoomed out you see where I train most; zoom in for single tracks. Tap a sport to show or hide it, tap a track for details.</p>
+            </section>
+
+            <section>
+                <details class="legend">
+                    <summary><h2>Map legend</h2></summary>
+                    <ul id="legend"></ul>
+                </details>
+            </section>
+        </div>
+
+        <footer class="panel-foot">
+            <a href="styles/kinetic.json" target="_blank" rel="noopener">style.json</a>
+            <a href="https://github.com/marcelorigoto1/sport-map#readme" target="_blank" rel="noopener">Design notes</a>
+            <span>Tracks trimmed 300 m at each end</span>
+        </footer>
+    </aside>
+
+    <script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+    <script type="module" src="js/app.js?v=2026-11-26"></script>
+</body>
+</html>

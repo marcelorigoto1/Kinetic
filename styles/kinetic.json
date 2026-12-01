@@ -1,0 +1,1737 @@
+{
+  "version": 8,
+  "name": "Kinetic",
+  "metadata": {
+    "author": "Marcelo Rigoto",
+    "description": "A sports map. The base is deliberately quiet and desaturated so that sport reads first: pitches with mown-grass stripes, running tracks with lanes, pools, cycleways, and the athlete's own activities coloured by sport. MapTiler URLs carry no key: the demo page appends it in transformRequest. Patterns and icons come from js/symbols.js.",
+    "palette": {
+      "paper": "#f2f1ee",
+      "green-space": "#dde7d3",
+      "water": "#b7d3e2",
+      "pitch": "#7cc46a",
+      "track": "#d9693f",
+      "pool": "#3fb6e8",
+      "cycleway": "#2563d9",
+      "ride": "#ff5a36",
+      "run": "#7b3fe4",
+      "hike": "#d6336c",
+      "football": "#e8a400"
+    },
+    "frequency": "Zoomed out, activity-frequency draws every path once (data/activity_paths.geojson, built by build_activities.py) with `count` = how many activities of that sport used it: count 1 is the sport's normal colour, 2-3 darker, 4+ darkest. Vector lines stay sharp at any zoom, unlike a heatmap."
+  },
+  "center": [
+    13.04,
+    47.8
+  ],
+  "zoom": 12,
+  "glyphs": "https://api.maptiler.com/fonts/{fontstack}/{range}.pbf",
+  "sources": {
+    "openmaptiles": {
+      "type": "vector",
+      "url": "https://api.maptiler.com/tiles/v3/tiles.json"
+    },
+    "activities": {
+      "type": "geojson",
+      "data": "data/activities.geojson",
+      "promoteId": "id",
+      "lineMetrics": true
+    },
+    "terrain": {
+      "type": "raster-dem",
+      "url": "https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json",
+      "tileSize": 256
+    },
+    "relief": {
+      "type": "raster-dem",
+      "url": "https://api.maptiler.com/tiles/terrain-rgb-v2/tiles.json",
+      "tileSize": 256
+    },
+    "activity-paths": {
+      "type": "geojson",
+      "data": "data/activity_paths.geojson"
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#f2f1ee"
+      }
+    },
+    {
+      "id": "landuse-residential",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "minzoom": 9,
+      "filter": [
+        "match",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "residential",
+          "suburb",
+          "neighbourhood"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": "#eae8e3"
+      }
+    },
+    {
+      "id": "landcover-farmland",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "farmland"
+      ],
+      "paint": {
+        "fill-color": "#efeee6"
+      }
+    },
+    {
+      "id": "landcover-green",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landcover",
+      "filter": [
+        "match",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "grass",
+          "wood",
+          "wetland"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "wood",
+          "#d3dfc9",
+          "wetland",
+          "#dbe6dd",
+          "#dde7d3"
+        ]
+      }
+    },
+    {
+      "id": "park",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "park",
+      "paint": {
+        "fill-color": "#dde7d3",
+        "fill-opacity": 0.6
+      }
+    },
+    {
+      "id": "relief",
+      "type": "hillshade",
+      "source": "relief",
+      "paint": {
+        "hillshade-shadow-color": "#5b5e63",
+        "hillshade-highlight-color": "#ffffff",
+        "hillshade-accent-color": "#6f7276",
+        "hillshade-illumination-direction": 315,
+        "hillshade-exaggeration": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.35,
+          13,
+          0.25,
+          16,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel"
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "class"
+          ],
+          "swimming_pool"
+        ]
+      ],
+      "paint": {
+        "fill-color": "#b7d3e2"
+      }
+    },
+    {
+      "id": "waterway",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "waterway",
+      "filter": [
+        "!=",
+        [
+          "get",
+          "brunnel"
+        ],
+        "tunnel"
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#b7d3e2",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.4
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            "river",
+            1,
+            0.3
+          ],
+          16,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            "river",
+            8,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sport-ground",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "minzoom": 12,
+      "filter": [
+        "match",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "stadium",
+          "playground"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": "#e6eadf",
+        "fill-outline-color": "#b9c2ad"
+      }
+    },
+    {
+      "id": "sport-pitch",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "minzoom": 12,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "pitch"
+      ],
+      "paint": {
+        "fill-color": "#7cc46a"
+      }
+    },
+    {
+      "id": "sport-pitch-stripes",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "minzoom": 14,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "pitch"
+      ],
+      "paint": {
+        "fill-pattern": "pattern-mown",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0,
+          15,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sport-pitch-outline",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "minzoom": 15,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "pitch"
+      ],
+      "paint": {
+        "line-color": "#ffffff",
+        "line-opacity": 0.9,
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0.8,
+          18,
+          2
+        ]
+      }
+    },
+    {
+      "id": "sport-track",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "minzoom": 12,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "track"
+      ],
+      "paint": {
+        "fill-color": "#d9693f"
+      }
+    },
+    {
+      "id": "sport-track-lanes",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "landuse",
+      "minzoom": 15,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "track"
+      ],
+      "paint": {
+        "fill-pattern": "pattern-lanes"
+      }
+    },
+    {
+      "id": "sport-pool",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "water",
+      "minzoom": 13,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "swimming_pool"
+      ],
+      "paint": {
+        "fill-color": "#3fb6e8",
+        "fill-outline-color": "#ffffff"
+      }
+    },
+    {
+      "id": "building",
+      "type": "fill",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "minzoom": 14,
+      "paint": {
+        "fill-color": "#e3e0da",
+        "fill-outline-color": "#d1ccc4"
+      }
+    },
+    {
+      "id": "road-casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 11,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "motorway",
+            "trunk",
+            "primary",
+            "secondary",
+            "tertiary",
+            "minor",
+            "service"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#d6d1c8",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.5
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "motorway",
+              "trunk"
+            ],
+            2.4,
+            "primary",
+            1.8,
+            [
+              "secondary",
+              "tertiary"
+            ],
+            1.2,
+            0
+          ],
+          14,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "motorway",
+              "trunk"
+            ],
+            7,
+            "primary",
+            6,
+            [
+              "secondary",
+              "tertiary"
+            ],
+            4.5,
+            "minor",
+            3,
+            1.6
+          ],
+          18,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "motorway",
+              "trunk"
+            ],
+            24,
+            "primary",
+            20,
+            [
+              "secondary",
+              "tertiary"
+            ],
+            16,
+            "minor",
+            12,
+            7
+          ]
+        ]
+      }
+    },
+    {
+      "id": "road",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 6,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "motorway",
+            "trunk",
+            "primary",
+            "secondary",
+            "tertiary",
+            "minor",
+            "service"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": [
+          "step",
+          [
+            "zoom"
+          ],
+          "#cfc9bf",
+          11,
+          "#ffffff"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.5
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "motorway",
+              "trunk"
+            ],
+            0.8,
+            "primary",
+            0.5,
+            0
+          ],
+          11,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "motorway",
+              "trunk"
+            ],
+            1.6,
+            "primary",
+            1.1,
+            [
+              "secondary",
+              "tertiary"
+            ],
+            0.6,
+            0
+          ],
+          14,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "motorway",
+              "trunk"
+            ],
+            5.5,
+            "primary",
+            4.5,
+            [
+              "secondary",
+              "tertiary"
+            ],
+            3.2,
+            "minor",
+            2,
+            0.8
+          ],
+          18,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            [
+              "motorway",
+              "trunk"
+            ],
+            21,
+            "primary",
+            17.5,
+            [
+              "secondary",
+              "tertiary"
+            ],
+            14,
+            "minor",
+            10.5,
+            5.5
+          ]
+        ]
+      }
+    },
+    {
+      "id": "path",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "path",
+            "track"
+          ],
+          true,
+          false
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "subclass"
+          ],
+          "cycleway"
+        ]
+      ],
+      "paint": {
+        "line-color": "#8a9a7c",
+        "line-dasharray": [
+          1.2,
+          1.2
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0.8,
+          18,
+          2
+        ]
+      }
+    },
+    {
+      "id": "railway",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 10,
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "class"
+          ],
+          "rail"
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "brunnel"
+          ],
+          "tunnel"
+        ]
+      ],
+      "paint": {
+        "line-color": "#bdb7ad",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          0.6,
+          16,
+          1.6
+        ]
+      }
+    },
+    {
+      "id": "cycleway-casing",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 12,
+      "filter": [
+        "any",
+        [
+          "==",
+          [
+            "get",
+            "subclass"
+          ],
+          "cycleway"
+        ],
+        [
+          "all",
+          [
+            "==",
+            [
+              "get",
+              "class"
+            ],
+            "path"
+          ],
+          [
+            "==",
+            [
+              "get",
+              "bicycle"
+            ],
+            "designated"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#ffffff",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          2.4,
+          15,
+          4.5,
+          18,
+          8
+        ]
+      }
+    },
+    {
+      "id": "cycleway",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 11,
+      "filter": [
+        "any",
+        [
+          "==",
+          [
+            "get",
+            "subclass"
+          ],
+          "cycleway"
+        ],
+        [
+          "all",
+          [
+            "==",
+            [
+              "get",
+              "class"
+            ],
+            "path"
+          ],
+          [
+            "==",
+            [
+              "get",
+              "bicycle"
+            ],
+            "designated"
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#2563d9",
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          0.45,
+          13,
+          0.9
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          0.6,
+          15,
+          2,
+          18,
+          4.5
+        ]
+      }
+    },
+    {
+      "id": "building-3d",
+      "type": "fill-extrusion",
+      "source": "openmaptiles",
+      "source-layer": "building",
+      "minzoom": 14,
+      "filter": [
+        "!=",
+        [
+          "get",
+          "hide_3d"
+        ],
+        true
+      ],
+      "layout": {
+        "visibility": "none"
+      },
+      "paint": {
+        "fill-extrusion-color": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "coalesce",
+            [
+              "get",
+              "render_height"
+            ],
+            8
+          ],
+          0,
+          "#ebe8e2",
+          30,
+          "#dcd8d0",
+          80,
+          "#cdc8bf"
+        ],
+        "fill-extrusion-height": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0,
+          15,
+          [
+            "coalesce",
+            [
+              "get",
+              "render_height"
+            ],
+            8
+          ]
+        ],
+        "fill-extrusion-base": [
+          "coalesce",
+          [
+            "get",
+            "render_min_height"
+          ],
+          0
+        ],
+        "fill-extrusion-opacity": 0.9,
+        "fill-extrusion-vertical-gradient": true
+      }
+    },
+    {
+      "id": "activity-frequency",
+      "type": "line",
+      "source": "activity-paths",
+      "maxzoom": 14,
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "line-sort-key": [
+          "get",
+          "count"
+        ]
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "sport"
+          ],
+          "ride",
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "count"
+            ],
+            1,
+            "#ff5a36",
+            2.5,
+            "#c21f1a",
+            4,
+            "#6e0a0a"
+          ],
+          "run",
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "count"
+            ],
+            1,
+            "#7b3fe4",
+            2.5,
+            "#4b16b3",
+            4,
+            "#240652"
+          ],
+          "hike",
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "count"
+            ],
+            1,
+            "#d6336c",
+            2.5,
+            "#9c0d45",
+            4,
+            "#4d0322"
+          ],
+          "football",
+          [
+            "interpolate",
+            [
+              "linear"
+            ],
+            [
+              "get",
+              "count"
+            ],
+            1,
+            "#e8a400",
+            2.5,
+            "#b36b00",
+            4,
+            "#5e3500"
+          ],
+          "#555555"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          1,
+          10,
+          1.8,
+          13,
+          3
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          1,
+          13.5,
+          0
+        ]
+      }
+    },
+    {
+      "id": "activity-glow",
+      "type": "line",
+      "source": "activities",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "sport"
+          ],
+          "ride",
+          "#ff5a36",
+          "run",
+          "#7b3fe4",
+          "hike",
+          "#d6336c",
+          "football",
+          "#e8a400",
+          "#555555"
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0,
+          13.5,
+          [
+            "case",
+            [
+              "boolean",
+              [
+                "feature-state",
+                "hover"
+              ],
+              false
+            ],
+            0.45,
+            0.16
+          ]
+        ],
+        "line-blur": 4,
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          6,
+          14,
+          12,
+          17,
+          20
+        ]
+      },
+      "minzoom": 12
+    },
+    {
+      "id": "activity-line",
+      "type": "line",
+      "source": "activities",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "sport"
+          ],
+          "ride",
+          "#ff5a36",
+          "run",
+          "#7b3fe4",
+          "hike",
+          "#d6336c",
+          "football",
+          "#e8a400",
+          "#555555"
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0,
+          13.5,
+          [
+            "case",
+            [
+              "boolean",
+              [
+                "feature-state",
+                "hover"
+              ],
+              false
+            ],
+            1,
+            0.8
+          ]
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9,
+          [
+            "case",
+            [
+              "boolean",
+              [
+                "feature-state",
+                "hover"
+              ],
+              false
+            ],
+            3,
+            1.4
+          ],
+          14,
+          [
+            "case",
+            [
+              "boolean",
+              [
+                "feature-state",
+                "hover"
+              ],
+              false
+            ],
+            6,
+            3
+          ],
+          17,
+          [
+            "case",
+            [
+              "boolean",
+              [
+                "feature-state",
+                "hover"
+              ],
+              false
+            ],
+            9,
+            5
+          ]
+        ]
+      },
+      "minzoom": 12
+    },
+    {
+      "id": "label-water",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "water_name",
+      "filter": [
+        "has",
+        "name"
+      ],
+      "layout": {
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Roboto Italic"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          11,
+          14,
+          14
+        ],
+        "text-letter-spacing": 0.12
+      },
+      "paint": {
+        "text-color": "#5b8aa3",
+        "text-halo-color": "rgba(242,241,238,0.7)",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "label-road",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        [
+          "has",
+          "name"
+        ],
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "primary",
+            "secondary",
+            "tertiary",
+            "minor",
+            "trunk"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Roboto Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          10,
+          18,
+          13
+        ],
+        "symbol-spacing": 320
+      },
+      "paint": {
+        "text-color": "#77736b",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "label-cycleway",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        [
+          "has",
+          "name"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "subclass"
+          ],
+          "cycleway"
+        ]
+      ],
+      "layout": {
+        "symbol-placement": "line",
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Roboto Medium"
+        ],
+        "text-size": 11,
+        "symbol-spacing": 360
+      },
+      "paint": {
+        "text-color": "#1d4fae",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.6
+      }
+    },
+    {
+      "id": "label-sport",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 13,
+      "filter": [
+        "any",
+        [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          [
+            "pitch",
+            "sports_centre",
+            "fitness_centre",
+            "swimming_pool",
+            "stadium",
+            "ice_rink",
+            "golf_course",
+            "track",
+            "water_park"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          [
+            "bicycle",
+            "swimming",
+            "stadium",
+            "golf"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "icon-image": [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "pitch",
+          "sport-ball",
+          "stadium",
+          "sport-stadium",
+          "track",
+          "sport-run",
+          [
+            "swimming_pool",
+            "water_park"
+          ],
+          "sport-swim",
+          "fitness_centre",
+          "sport-gym",
+          "ice_rink",
+          "sport-skate",
+          "golf_course",
+          "sport-golf",
+          "sports_centre",
+          "sport-centre",
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            "bicycle",
+            "sport-bike",
+            "swimming",
+            "sport-swim",
+            "stadium",
+            "sport-stadium",
+            "golf",
+            "sport-golf",
+            "sport-centre"
+          ]
+        ],
+        "icon-allow-overlap": false,
+        "text-field": [
+          "step",
+          [
+            "zoom"
+          ],
+          "",
+          15,
+          [
+            "coalesce",
+            [
+              "get",
+              "name"
+            ],
+            ""
+          ]
+        ],
+        "text-font": [
+          "Roboto Medium"
+        ],
+        "text-size": 11,
+        "text-anchor": "top",
+        "text-offset": [
+          0,
+          1.1
+        ],
+        "text-max-width": 8,
+        "text-optional": true,
+        "symbol-sort-key": [
+          "match",
+          [
+            "get",
+            "subclass"
+          ],
+          "stadium",
+          0,
+          "sports_centre",
+          1,
+          "swimming_pool",
+          2,
+          3
+        ]
+      },
+      "paint": {
+        "text-color": "#3c4a3a",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.6
+      }
+    },
+    {
+      "id": "label-place-minor",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 13,
+      "filter": [
+        "match",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "suburb",
+          "neighbourhood",
+          "quarter",
+          "hamlet"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Roboto Medium"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          10,
+          16,
+          12
+        ],
+        "text-transform": "uppercase",
+        "text-letter-spacing": 0.15,
+        "text-max-width": 7
+      },
+      "paint": {
+        "text-color": "#9a958b",
+        "text-halo-color": "#f2f1ee",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "label-village",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 10,
+      "filter": [
+        "match",
+        [
+          "get",
+          "class"
+        ],
+        [
+          "village",
+          "town"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Roboto Medium"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            "town",
+            12,
+            10.5
+          ],
+          15,
+          [
+            "match",
+            [
+              "get",
+              "class"
+            ],
+            "town",
+            18,
+            14
+          ]
+        ],
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#47443e",
+        "text-halo-color": "#f2f1ee",
+        "text-halo-width": 1.8
+      }
+    },
+    {
+      "id": "label-city",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "place",
+      "minzoom": 4,
+      "maxzoom": 15,
+      "filter": [
+        "==",
+        [
+          "get",
+          "class"
+        ],
+        "city"
+      ],
+      "layout": {
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          4,
+          12,
+          10,
+          18,
+          14,
+          24
+        ],
+        "text-letter-spacing": 0.02,
+        "text-max-width": 8
+      },
+      "paint": {
+        "text-color": "#2b2925",
+        "text-halo-color": "#f2f1ee",
+        "text-halo-width": 2
+      }
+    }
+  ],
+  "sky": {
+    "sky-color": "#c9dbe6",
+    "horizon-color": "#f2f1ee",
+    "fog-color": "#f2f1ee",
+    "sky-horizon-blend": 0.5,
+    "horizon-fog-blend": 0.6,
+    "fog-ground-blend": 0.8,
+    "atmosphere-blend": [
+      "interpolate",
+      [
+        "linear"
+      ],
+      [
+        "zoom"
+      ],
+      8,
+      1,
+      12,
+      0.5,
+      15,
+      0
+    ]
+  }
+}
