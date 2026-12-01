@@ -73,20 +73,6 @@ Activities come from my Strava account. Before anything is published,
 since start and end points usually reveal where someone lives. The raw export stays in `data/raw/`,
 which is git-ignored.
 
-```bash
-python build_activities.py   # data/raw/strava_activities.json -> data/activities.geojson
-```
-
-## Run locally
-
-```bash
-python -m http.server 8000
-# open http://localhost:8000
-```
-
-The MapTiler key in `js/app.js` is restricted to this site's domains and `localhost`. The style file
-holds no key: `transformRequest` appends it to every MapTiler request.
-
 ## Credits
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ·
